@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Happy 16th Birthday Sanobar 🤍</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --glass: rgba(255, 255, 255, 0.12);
+    --glass-strong: rgba(255, 255, 255, 0.18);
+    --border: rgba(255, 255, 255, 0.28);
+    --pink: #ff8ec7;
+    --rose: #ff5ea8;
+    --lavender: #c084fc;
+    --gold: #fde68a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    min-height: 100vh;
+    color: #fff;
+    background: radial-gradient(circle at 15% 15%, #421c68 0%, #1d0b33 48%, #0b0516 100%);
+    overflow-x: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 0;
+  }
+
+  /* 3D Particle Canvas & Ambient Orbs */
+  #bg-canvas, #confetti-canvas {
+    position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  }
+  #bg-canvas { z-index: 0; }
+  #confetti-canvas { z-index: 90; }
+
+  .orb {
+    position: fixed; border-radius: 50%; filter: blur(85px); opacity: 0.42; z-index: 0; pointer-events: none;
+    animation: floatOrb 11s ease-in-out infinite alternate;
+  }
+  .orb-1 { width: 300px; height: 300px; background: #ff5da2; top: -70px; left: -60px; }
+  .orb-2 { width: 340px; height: 340px; background: #9333ea; bottom: -90px; right: -70px; animation-delay: -4s; }
+  .orb-3 { width: 220px; height: 220px; background: #f9a8d4; top: 45%; left: 50%; animation-delay: -7s; }
+  @keyframes floatOrb {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(35px, -35px) scale(1.16); }
+  }
+
+  /* Frosted Glass Surface */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 55px rgba(0, 0, 0, 0.42), inset 0 1px 1px rgba(255,255,255,0.45);
+    border-radius: 30px;
+  }
+
+  /* Top Floating Music Pill */
+  #music-btn {
+    position: fixed; top: 14px; right: 14px; z-index: 99;
+    padding: 9px 15px; border-radius: 999px; border: 1px solid var(--border);
+    background: rgba(255,255,255,0.14); backdrop-filter: blur(16px); color: #fff;
+    font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25); transition: 0.25s;
+  }
+  #music-btn.playing { border-color: var(--pink); background: rgba(255,142,199,0.28); }
+
+  /* Screen Transitions */
+  .screen {
+    position: relative; z-index: 2; width: 92%; max-width: 430px; padding: 34px 24px;
+    text-align: center; display: none;
+    animation: glassEnter 0.75s cubic-bezier(.2,.9,.3,1.1) forwards;
+  }
+  .screen.active { display: block; }
+  #screen-hub { max-width: 940px; padding: 22px 18px 34px; margin: 52px auto 20px; }
+  @keyframes glassEnter {
+    from { opacity: 0; transform: translateY(30px) scale(0.94); filter: blur(6px); }
+    to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  }
+
+  .badge {
+    display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 11px;
+    letter-spacing: 1.2px; text-transform: uppercase; background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.28); margin-bottom: 16px; color: var(--gold);
+  }
+  .sub { opacity: 0.85; font-size: 14px; margin-top: 8px; line-height: 1.55; }
+
+  /* Lock Input & Buttons */
+  .pin-input {
+    width: 100%; margin: 20px 0 10px; padding: 15px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,0.32); background: rgba(0,0,0,0.28);
+    color: #fff; font-size: 23px; text-align: center; letter-spacing: 6px; outline: none;
+    transition: 0.3s;
+  }
+  .pin-input:focus { border-color: var(--pink); box-shadow: 0 0 24px rgba(255,142,199,0.45); }
+  .shake { animation: shake 0.42s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60% { transform: translateX(-9px); }
+    40%,80% { transform: translateX(9px); }
+  }
+  #lock-msg { min-height: 22px; font-size: 13px; color: #ffd4e5; margin-bottom: 12px; }
+
+  .btn {
+    padding: 13px 26px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.3);
+    font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff;
+    background: linear-gradient(135deg, #ff7eb3, #a855f7);
+    box-shadow: 0 10px 26px rgba(255, 126, 179, 0.38);
+    transition: transform 0.25s cubic-bezier(.2,.9,.3,1.25), box-shadow 0.25s;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-ghost { background: rgba(255,255,255,0.14); box-shadow: none; }
+  .btn-row { display: flex; justify-content: center; gap: 14px; margin-top: 26px; position: relative; min-height: 54px; }
+  #btn-no { transition: transform 0.22s cubic-bezier(.34,1.56,.64,1); position: relative; z-index: 6; }
+
+  /* Luxury Cursive Gradient */
+  .luxury-cursive {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.6rem, 9vw, 4.7rem);
+    font-weight: 400; line-height: 1.22;
+    background: linear-gradient(90deg, #fff6fa, #ff9ed2, #fde68a, #d8b4fe, #fff6fa);
+    background-size: 220% auto;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: shimmer 3.8s linear infinite;
+    filter: drop-shadow(0 8px 22px rgba(255,158,210,0.5));
+  }
+  @keyframes shimmer { to { background-position: 220% center; } }
+
+  /* Glass Multi-Tabs */
+  .tabs-nav {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 7px;
+    padding: 7px; border-radius: 999px; margin-bottom: 24px;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+  }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 999px; border: none; background: transparent;
+    color: rgba(255,255,255,0.75); font-family: inherit; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(255,142,199,0.58), rgba(168,85,247,0.58));
+    color: #fff; box-shadow: 0 4px 16px rgba(255,142,199,0.35);
+  }
+  .tab-panel { display: none; animation: glassEnter 0.55s ease forwards; }
+  .tab-panel.active { display: block; }
+
+  /* 3D Glass Cake & 16 Candles */
+  .cake-stage { perspective: 950px; margin: 16px auto 12px; display: flex; flex-direction: column; align-items: center; }
+  .cake-3d {
+    position: relative; width: 225px; transform-style: preserve-3d;
+    transform: rotateX(10deg); animation: cakeFloat 4s ease-in-out infinite alternate;
+  }
+  @keyframes cakeFloat {
+    from { transform: rotateX(10deg) translateY(0); }
+    to { transform: rotateX(12deg) translateY(-7px); }
+  }
+  .age-topper {
+    font-family: 'Great Vibes', cursive; font-size: 46px; color: var(--gold);
+    text-shadow: 0 0 20px rgba(253,230,138,0.85); margin-bottom: 4px;
+  }
+  .candles-row {
+    display: flex; justify-content: center; flex-wrap: wrap; gap: 6px;
+    width: 196px; margin: 0 auto -6px; position: relative; z-index: 4;
+  }
+  .candle {
+    width: 7px; height: 32px; border-radius: 4px; position: relative;
+    background: linear-gradient(to bottom, #fff, #ffc1e3, #c084fc);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .flame {
+    position: absolute; top: -15px; left: 50%; transform: translateX(-50%);
+    width: 10px; height: 15px; border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    background: radial-gradient(circle at 50% 70%, #fff 18%, #fde047 52%, #fb7185 100%);
+    box-shadow: 0 0 14px #fde047, 0 0 26px #ff7eb3;
+    animation: flicker 0.32s ease-in-out infinite alternate;
+    transition: opacity 0.45s, transform 0.45s;
+  }
+  .flame.out { opacity: 0; transform: translateX(-50%) scale(0.05); }
+  .smoke {
+    position: absolute; top: -18px; left: 50%; width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.65); filter: blur(3px); opacity: 0; pointer-events: none;
+  }
+  .smoke.rise { animation: smokeUp 1.8s ease-out forwards; }
+  @keyframes flicker {
+    from { transform: translateX(-50%) scale(0.9) rotate(-4deg); }
+    to { transform: translateX(-50%) scale(1.1) rotate(4deg); }
+  }
+  @keyframes smokeUp {
+    0% { opacity: 0.85; transform: translate(-50%, 0) scale(0.7); }
+    100% { opacity: 0; transform: translate(-15%, -62px) scale(3); }
+  }
+  .tier-top {
+    width: 172px; height: 54px; margin: 0 auto; border-radius: 18px 18px 8px 8px;
+    background: linear-gradient(135deg, rgba(255,232,245,0.92), rgba(244,114,182,0.78));
+    border: 1px solid rgba(255,255,255,0.55); box-shadow: inset 0 8px 14px rgba(255,255,255,0.5);
+  }
+  .tier-bot {
+    width: 224px; height: 70px; margin: -6px auto 0; border-radius: 18px 18px 24px 24px;
+    background: linear-gradient(135deg, rgba(233,213,255,0.9), rgba(168,85,247,0.78));
+    border: 1px solid rgba(255,255,255,0.48); box-shadow: 0 20px 38px rgba(0,0,0,0.42);
+  }
+  .cake-plate {
+    width: 256px; height: 14px; margin: -4px auto 0; border-radius: 50%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.55), rgba(255,255,255,0.2));
+  }
+  #countdown-display {
+    font-size: 40px; font-weight: 700; color: var(--gold); min-height: 46px;
+    text-shadow: 0 0 22px rgba(253,230,138,0.85); margin: 6px 0;
+  }
+  #grand-reveal { display: none; margin: 16px 0 8px; animation: glassEnter 0.9s ease forwards; }
+
+  /* Handwritten Letter Card */
+  .letter-card {
+    max-width: 650px; margin: 16px auto 0; padding: 28px 24px; text-align: left;
+    background: linear-gradient(180deg, rgba(255,255,255,0.14), rgba(255,236,248,0.08));
+    border-radius: 24px; border: 1px solid rgba(255,255,255,0.3);
+    background-image: repeating-linear-gradient(transparent, transparent 35px, rgba(255,255,255,0.08) 36px);
+    box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+  }
+  .handwriting {
+    font-family: 'Caveat', cursive; font-size: clamp(1.45rem, 4.4vw, 1.82rem);
+    line-height: 36px; color: #fff8fc; letter-spacing: 0.4px;
+  }
+
+  /* 3D Decorated Flip Photo Frames */
+  .gallery-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 22px; margin-top: 10px;
+  }
+  .photo-card { perspective: 1100px; height: 335px; cursor: pointer; }
+  .photo-inner {
+    position: relative; width: 100%; height: 100%; transform-style: preserve-3d;
+    transition: transform 0.72s cubic-bezier(.2,.85,.3,1.1);
+  }
+  .photo-card.flipped .photo-inner { transform: rotateY(180deg); }
+  .photo-face {
+    position: absolute; inset: 0; backface-visibility: hidden; border-radius: 24px;
+    padding: 30px 11px 44px; background: rgba(255,255,255,0.14);
+    backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.34);
+    box-shadow: 0 16px 34px rgba(0,0,0,0.34), inset 0 1px 1px rgba(255,255,255,0.4);
+    display: flex; flex-direction: column;
+  }
+  .frame-ribbon {
+    position: absolute; top: 8px; left: 0; right: 0; text-align: center;
+    font-size: 10.5px; letter-spacing: 1.4px; text-transform: uppercase; color: var(--gold);
+  }
+  .frame-bow {
+    position: absolute; top: -10px; right: 12px; font-size: 22px;
+    filter: drop-shadow(0 4px 10px rgba(255,142,199,0.65));
+  }
+  .img-wrap {
+    width: 100%; height: 100%; border-radius: 15px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.28); position: relative; background: rgba(0,0,0,0.2);
+  }
+  .img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.45s; }
+  .img-wrap img.rot-fix { transform: rotate(-90deg) scale(1.48); }
+  .photo-tag {
+    position: absolute; bottom: 10px; left: 0; right: 0; text-align: center;
+    font-family: 'Caveat', cursive; font-size: 21px; color: #ffe6f4;
+  }
+  .photo-back {
+    transform: rotateY(180deg); justify-content: center; align-items: center; padding: 26px;
+    background: linear-gradient(135deg, rgba(255,142,199,0.32), rgba(168,85,247,0.36));
+  }
+  .photo-back .back-icon { font-size: 28px; margin-bottom: 10px; }
+  .photo-back p { font-family: 'Caveat', cursive; font-size: 25px; line-height: 1.38; color: #fff; }
+
+  /* 16 Floating Wishes */
+  .wishes-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 13px; margin-top: 10px;
+  }
+  .wish-orb {
+    padding: 16px 11px; border-radius: 22px; cursor: pointer; min-height: 102px;
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: transform 0.3s, background 0.3s, border-color 0.3s; font-size: 13px; line-height: 1.4;
+  }
+  .wish-orb:active { transform: scale(0.94); }
+  .wish-orb.popped {
+    background: linear-gradient(135deg, rgba(255,142,199,0.36), rgba(192,132,252,0.36));
+    border-color: var(--gold); box-shadow: 0 0 22px rgba(253,230,138,0.28);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+<canvas id="confetti-canvas"></canvas>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+
+<button id="music-btn">🎵 Music: Off</button>
+
+<!-- 1. LIVE-TIME PASSWORD LOCK -->
+<section id="screen-lock" class="screen glass active">
+  <span class="badge">✨ VIP Access Only</span>
+  <h2>Enter Secret Password 🔐</h2>
+  <p class="sub">Sirf ek special insan hi isse unlock kar sakti hai... clue chahiye? Waqt dekho 😉</p>
+  <input id="time-input" class="pin-input" type="text" placeholder="HH:MM" maxlength="5" autocomplete="off">
+  <div id="lock-msg"></div>
+  <button id="unlock-btn" class="btn">Unlock Surprise ✨</button>
+</section>
+
+<!-- 2. PLAYFUL YES/NO TRAP -->
+<section id="screen-ask" class="screen glass">
+  <span class="badge">🤍 Quick Question</span>
+  <h1 style="font-size: 26px;">Hey is it your birthday?</h1>
+  <p class="sub">Sach sach batana madam...</p>
+  <div class="btn-row">
+    <button id="btn-yes" class="btn">Yes! 🥳</button>
+    <button id="btn-no" class="btn btn-ghost">No 🙈</button>
+  </div>
+</section>
+
+<!-- 3. VIP WELCOME -->
+<section id="screen-welcome" class="screen glass">
+  <span class="badge">🎂 9 December • Sweet 16</span>
+  <h2 style="font-size: 22px; line-height: 1.65;">
+    Yes it's your birthday, <span style="color: var(--pink);">SANOBAR 🤍</span> right?<br>
+    Welcome mam 😊<br>
+    Let's celebrate your birthday!
+  </h2>
+  <p class="sub" style="margin-top: 16px;">Lighting up your 16 candles... ✨</p>
+</section>
+
+<!-- 4. MAIN MULTI-TAB HUB -->
+<main id="screen-hub" class="screen glass">
+  <div class="tabs-nav">
+    <button class="tab-btn active" data-tab="tab-cake">🎂 Cake & Wish</button>
+    <button class="tab-btn" data-tab="tab-gallery">📸 Memories</button>
+    <button class="tab-btn" data-tab="tab-letter">💌 Letter</button>
+    <button class="tab-btn" data-tab="tab-wishes">✨ 16 Wishes</button>
+  </div>
+
+  <!-- TAB 1: CAKE & GRAND WISH -->
+  <div id="tab-cake" class="tab-panel active">
+    <div class="cake-stage">
+      <div class="cake-3d">
+        <div class="age-topper">16</div>
+        <div id="candles-row" class="candles-row"></div>
+        <div class="tier-top"></div>
+        <div class="tier-bot"></div>
+        <div class="cake-plate"></div>
+      </div>
+    </div>
+
+    <div id="countdown-display"></div>
+    <p id="cake-subtext" style="font-size: 16px; margin-bottom: 18px;">
+      Make your wish 😊 and let's blow your candel
+    </p>
+    <button id="blow-btn" class="btn">I had make wish let's blow candel 🕯️✨</button>
+
+    <div id="grand-reveal">
+      <div class="luxury-cursive">Happy birthday SANOBAR 🤍</div>
+      <p class="sub" style="color: var(--gold); margin-bottom: 14px;">Welcome to Sweet 16, Madam! ✨</p>
+      <div class="letter-card">
+        <div class="handwriting">
+          Dear Sanobar,<br><br>
+          Happy 16th Birthday! 🤍<br>
+          Sach bataun toh mujhe zyada filmy speeches deni aati nahi hain, par tu genuinely meri life ke sabse best logon mein se ek hai. Har random baat pe hasna, faltu ka drama sunna, aur bina bole samajh jaana — thank you for just being you.<br><br>
+          I really hope tera yeh naya saal bohot saari khushiyon, mast memories aur jo tu chahe us har cheez se bhara ho. Hamesha aise hi smile karti rehna, aur haan, aaj ke din poori VIP treatment enjoy kar madam!<br><br>
+          Always got your back. Happy Birthday once again ✨<br>
+          — Tera Bestie 🤍
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: 9 DECORATED MEMORIES -->
+  <div id="tab-gallery" class="tab-panel">
+    <div class="luxury-cursive" style="font-size: clamp(2rem, 6.5vw, 3rem); margin-bottom: 4px;">Happy Birthday Sanobar 🤍</div>
+    <p class="sub" style="margin-bottom: 18px;">Har frame pe tap kar — card 3D flip hoke hidden note dikhayega 🎀✨</p>
+    <div id="gallery-grid" class="gallery-grid"></div>
+  </div>
+
+  <!-- TAB 3: DEDICATED LETTER VIEW -->
+  <div id="tab-letter" class="tab-panel">
+    <div class="luxury-cursive" style="font-size: clamp(2rem, 6.5vw, 3rem); margin-bottom: 4px;">For My Bestie 🤍</div>
+    <div class="letter-card">
+      <div class="handwriting">
+        Dear Sanobar,<br><br>
+        Happy 16th Birthday! 🤍<br>
+        Sach bataun toh mujhe zyada filmy speeches deni aati nahi hain, par tu genuinely meri life ke sabse best logon mein se ek hai. Har random baat pe hasna, faltu ka drama sunna, aur bina bole samajh jaana — thank you for just being you.<br><br>
+        I really hope tera yeh naya saal bohot saari khushiyon, mast memories aur jo tu chahe us har cheez se bhara ho. Hamesha aise hi smile karti rehna, aur haan, aaj ke din poori VIP treatment enjoy kar madam!<br><br>
+        Always got your back. Happy Birthday once again ✨<br>
+        — Tera Bestie 🤍
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: 16 GLOWING WISHES -->
+  <div id="tab-wishes" class="tab-panel">
+    <div class="luxury-cursive" style="font-size: clamp(2rem, 6.5vw, 3rem); margin-bottom: 4px;">16 Little Sparkles ✨</div>
+    <p class="sub" style="margin-bottom: 18px;">Har glass bubble pe tap kar — 16th birthday ke 16 special wishes! 🫧</p>
+    <div id="wishes-grid" class="wishes-grid"></div>
+  </div>
+</main>
+<script>
+(() => {
+  // ===== 1. 3D FLOATING GLASS PARTICLES BACKGROUND =====
+  const bg = document.getElementById('bg-canvas');
+  const bctx = bg.getContext('2d');
+  let W, H, mx = 0, my = 0;
+  const resize = () => {
+    W = bg.width = confetti.width = window.innerWidth;
+    H = bg.height = confetti.height = window.innerHeight;
+  };
+  const confetti = document.getElementById('confetti-canvas');
+  const cctx = confetti.getContext('2d');
+  resize();
+  window.addEventListener('resize', resize);
+  window.addEventListener('pointermove', e => {
+    mx = (e.clientX / W - 0.5) * 24;
+    my = (e.clientY / H - 0.5) * 24;
+  });
+
+  const stars = Array.from({ length: 55 }, () => ({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    z: Math.random() * 1.6 + 0.4,
+    r: Math.random() * 2.4 + 0.8,
+    vy: Math.random() * 0.35 + 0.12,
+    a: Math.random() * 0.6 + 0.25,
+    hue: Math.random() > 0.5 ? '255,182,217' : '253,230,138'
+  }));
+
+  let pieces = [];
+  function burstConfetti(count = 110, originY = H * 0.45) {
+    const colors = ['#ff8ec7', '#fde68a', '#c084fc', '#ffffff', '#fb7185', '#f9a8d4'];
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = Math.random() * 7 + 2.5;
+      pieces.push({
+        x: W / 2 + (Math.random() - 0.5) * 120,
+        y: originY,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 4,
+        size: Math.random() * 6 + 4,
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 10,
+        color: colors[i % colors.length],
+        life: 1
+      });
+    }
+  }
+
+  function animate() {
+    bctx.clearRect(0, 0, W, H);
+    for (const s of stars) {
+      s.y -= s.vy * s.z;
+      if (s.y < -10) { s.y = H + 10; s.x = Math.random() * W; }
+      const px = s.x + mx * s.z;
+      const py = s.y + my * s.z;
+      bctx.beginPath();
+      bctx.arc(px, py, s.r * s.z, 0, Math.PI * 2);
+      bctx.fillStyle = `rgba(${s.hue},${s.a})`;
+      bctx.shadowBlur = 12;
+      bctx.shadowColor = `rgba(${s.hue},0.8)`;
+      bctx.fill();
+    }
+
+    cctx.clearRect(0, 0, W, H);
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.rot += p.vr;
+      p.life -= 0.0085;
+      if (p.life <= 0) { pieces.splice(i, 1); continue; }
+      cctx.save();
+      cctx.globalAlpha = p.life;
+      cctx.translate(p.x, p.y);
+      cctx.rotate(p.rot * Math.PI / 180);
+      cctx.fillStyle = p.color;
+      cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+      cctx.restore();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ===== 2. SOFT DREAMY PIANO MUSIC (WEB AUDIO API) =====
+  let audioCtx = null, musicOn = false, musicTimer = null, step = 0;
+  const musicBtn = document.getElementById('music-btn');
+  const melody = [523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33, 523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33];
+
+  function playNote(freq, dur = 1.4, vol = 0.045) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  function toggleMusic() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicOn = !musicOn;
+    musicBtn.textContent = musicOn ? '🎵 Music: On' : '🎵 Music: Off';
+    musicBtn.classList.toggle('playing', musicOn);
+    if (musicOn) {
+      playNote(melody[step % melody.length]);
+      musicTimer = setInterval(() => {
+        step++;
+        playNote(melody[step % melody.length]);
+        if (step % 4 === 0) playNote(melody[step % melody.length] / 2, 2.2, 0.025);
+      }, 650);
+    } else {
+      clearInterval(musicTimer);
+    }
+  }
+  musicBtn.addEventListener('click', toggleMusic);
+
+  // ===== 3. SCREEN HELPER =====
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // ===== 4. LIVE-TIME PASSWORD LOCK =====
+  const timeInput = document.getElementById('time-input');
+  const lockMsg = document.getElementById('lock-msg');
+  let tries = 0;
+
+  function checkTimePassword() {
+    const raw = timeInput.value.trim().replace(/\s+/g, '');
+    const now = new Date();
+    const h24 = now.getHours();
+    const h12 = h24 % 12 || 12;
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const hh24 = String(h24).padStart(2, '0');
+    const hh12 = String(h12).padStart(2, '0');
+
+    const valid = [
+      `${hh24}:${mm}`, `${h24}:${mm}`, `${hh12}:${mm}`, `${h12}:${mm}`,
+      `${hh24}${mm}`, `${hh12}${mm}`
+    ];
+
+    if (valid.includes(raw)) {
+      lockMsg.style.color = '#bbf7d0';
+      lockMsg.textContent = 'Unlocked! Welcome Madam ✨';
+      burstConfetti(45, H * 0.5);
+      setTimeout(() => showScreen('screen-ask'), 550);
+    } else {
+      tries++;
+      timeInput.classList.remove('shake');
+      void timeInput.offsetWidth;
+      timeInput.classList.add('shake');
+      lockMsg.textContent = tries >= 2
+        ? 'Hint: Phone ke top corner pe dekho madam 😏 (HH:MM)'
+        : 'Galat password hai madam, phir se try karo 🙈';
+    }
+  }
+  document.getElementById('unlock-btn').addEventListener('click', checkTimePassword);
+  timeInput.addEventListener('keydown', e => { if (e.key === 'Enter') checkTimePassword(); });
+
+  // ===== 5. EVASIVE "NO" BUTTON & WELCOME FLOW =====
+  const btnNo = document.getElementById('btn-no');
+  const noTexts = ['No 🙈', 'Pakad ke dikhao 😜', 'Nice try! 😂', 'Nahi dabega 😏', 'Yes dabao madam!'];
+  let noCount = 0, lastX = 0, lastY = 0;
+
+  function dodgeNo(e) {
+    if (e) e.preventDefault();
+    let nx, ny;
+    do {
+      nx = Math.floor(Math.random() * 210) - 105;
+      ny = Math.floor(Math.random() * 140) - 70;
+    } while (Math.hypot(nx - lastX, ny - lastY) < 65);
+    lastX = nx; lastY = ny;
+    btnNo.style.transform = `translate(${nx}px, ${ny}px) rotate(${(Math.random() - 0.5) * 14}deg)`;
+    noCount++;
+    btnNo.textContent = noTexts[noCount % noTexts.length];
+  }
+  btnNo.addEventListener('mouseenter', dodgeNo);
+  btnNo.addEventListener('touchstart', dodgeNo, { passive: false });
+  btnNo.addEventListener('click', dodgeNo);
+
+  document.getElementById('btn-yes').addEventListener('click', () => {
+    showScreen('screen-welcome');
+    burstConfetti(60, H * 0.45);
+    setTimeout(() => showScreen('screen-hub'), 3400);
+  });
+
+  // ===== 6. MULTI-TABS NAVIGATION =====
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ===== 7. 16 CANDLES + BLOW COUNTDOWN + SMOKE =====
+  const candlesRow = document.getElementById('candles-row');
+  for (let i = 0; i < 16; i++) {
+    const c = document.createElement('div');
+    c.className = 'candle';
+    c.innerHTML = `<div class="flame" style="animation-delay:${(i * 0.07).toFixed(2)}s"></div><div class="smoke"></div>`;
+    candlesRow.appendChild(c);
+  }
+
+  const blowBtn = document.getElementById('blow-btn');
+  const cdEl = document.getElementById('countdown-display');
+  const cakeSub = document.getElementById('cake-subtext');
+  const grandReveal = document.getElementById('grand-reveal');
+  let blown = false;
+
+  blowBtn.addEventListener('click', () => {
+    if (blown) return;
+    blown = true;
+    blowBtn.disabled = true;
+    blowBtn.style.opacity = '0.6';
+    let count = 3;
+    cdEl.textContent = count;
+
+    const timer = setInterval(() => {
+      count--;
+      if (count > 0) {
+        cdEl.textContent = count;
+      } else {
+        clearInterval(timer);
+        cdEl.textContent = '🌬️ Make it come true! ✨';
+        const flames = document.querySelectorAll('.flame');
+        const smokes = document.querySelectorAll('.smoke');
+        flames.forEach((f, idx) => {
+          setTimeout(() => {
+            f.classList.add('out');
+            smokes[idx].classList.add('rise');
+          }, idx * 45);
+        });
+        setTimeout(() => {
+          burstConfetti(160, H * 0.35);
+          if (audioCtx) [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => setTimeout(() => playNote(n, 1.8, 0.06), i * 110));
+          blowBtn.style.display = 'none';
+          cakeSub.style.display = 'none';
+          cdEl.style.display = 'none';
+          grandReveal.style.display = 'block';
+        }, 950);
+      }
+    }, 900);
+  });
+
+  // ===== 8. 9 DECORATED 3D FLIP PHOTO FRAMES =====
+  const photos = [
+    { src: 'photo1.png', rot: true,  tag: 'Candid Queen ✨', note: 'Relaxed mood mein bhi main-character glow bilkul kam nahi hota! 🤍' },
+    { src: 'photo2.png', rot: true,  tag: 'Roses & Smiles 🌷', note: 'Phool bhi thode jealous ho rahe honge is cute smile ko dekh kar ✨' },
+    { src: 'photo3.png', rot: true,  tag: 'Pink Bow Vibe 🎀', note: 'Ek chhota pink bow aur poori photo 10/10 aesthetic ban gayi!' },
+    { src: 'photo4.png', rot: false, tag: 'Golden Glow 🌙', note: 'Soft aesthetic lighting aur teri classic effortless charm 🤍', fallback: 'photo 4.png' },
+    { src: 'photo5.png', rot: false, tag: 'Mirror Magic 🪞', note: 'White suit + floral mirror = pure Pinterest perfection ✨' },
+    { src: 'photo6.png', rot: false, tag: 'Sunshine Smile ☀️', note: 'Hamesha aisi hi bright aur happy rehna — Sweet 16 suits you!' },
+    { src: 'photo7.png', rot: false, tag: 'Heart Vibes 💗', note: 'Pink hearts, curls aur bestie energy — total 100/10 frame 🎀' },
+    { src: 'photo8.png', rot: false, tag: 'Sunflower Crown 🌻', note: 'Birthday princess ke sir pe asli flowers hi jachte hain ✨' },
+    { src: 'photo9.png', rot: false, tag: 'Pearl & Jhumkas 🤍', note: 'White suit, silver jhumkas aur pink bow — literally showstopper look!' }
+  ];
+
+  const galleryGrid = document.getElementById('gallery-grid');
+  photos.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    const fbAttr = p.fallback ? `onerror="this.onerror=null;this.src='${p.fallback}'"` : '';
+    card.innerHTML = `
+      <div class="photo-inner">
+        <div class="photo-face">
+          <span class="frame-ribbon">✦ Happy 16th Birthday ✦</span>
+          <span class="frame-bow">🎀</span>
+          <div class="img-wrap">
+            <img src="${p.src}" ${fbAttr} class="${p.rot ? 'rot-fix' : ''}" alt="${p.tag}" loading="lazy">
+          </div>
+          <div class="photo-tag">${p.tag}</div>
+        </div>
+        <div class="photo-face photo-back">
+          <div class="back-icon">🤍✨</div>
+          <p>${p.note}</p>
+        </div>
+      </div>`;
+    card.addEventListener('click', () => card.classList.toggle('flipped'));
+    galleryGrid.appendChild(card);
+  });
+
+  // ===== 9. 16 GLOWING BIRTHDAY WISHES =====
+  const wishes = [
+    'Hamesha aise hi smile karti rehna 🤍',
+    'Is saal tera har dream poora ho ✨',
+    'Zero stress, full chill aur unlimited hassi 😂',
+    'Commerce topper energy all year 📚🔥',
+    'Naye outfits aur endless aesthetic photos 📸',
+    'Tere saare bad days turant gayab ho jayein 🪄',
+    'Best food, late talks aur best memories 🍕',
+    'Hamesha healthy aur super happy rehna 🌷',
+    'Har din thoda aur special feel ho 🎀',
+    'Kabhi apni real vibe mat badalna 💫',
+    'Duniya bhar ki khushiyan tere naam 🌙',
+    'Party aur treats hamesha on point rahein 🎂',
+    'Har wish bina maange poori ho jaye 🌠',
+    'Teri confidence hamesha sky-high rahe 👑',
+    'Humari dosti hamesha aisi hi solid rahe 🤍',
+    'Happy Sweet 16, Sanobar! Best year ahead 🎉'
+  ];
+
+  const wishesGrid = document.getElementById('wishes-grid');
+  wishes.forEach((text, i) => {
+    const orb = document.createElement('div');
+    orb.className = 'wish-orb';
+    orb.innerHTML = `<span style="font-size:22px;margin-bottom:6px;">🫧</span><strong>Wish #${i + 1}</strong><span style="font-size:11px;opacity:0.75;">Tap to pop</span>`;
+    orb.addEventListener('click', () => {
+      if (orb.classList.contains('popped')) return;
+      orb.classList.add('popped');
+      orb.innerHTML = `<span style="font-size:18px;margin-bottom:4px;">✨</span><span>${text}</span>`;
+      burstConfetti(18, H * 0.55);
+      if (audioCtx && musicOn) playNote(880 + i * 25, 0.7, 0.04);
+    });
+    wishesGrid.appendChild(orb);
+  });
+})();
+</script>
+</body>
+</html>
